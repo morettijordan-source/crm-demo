@@ -1,0 +1,187 @@
+PROBE<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer 360 Demo View</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: dense, calm account console. Left profile rail, right timeline and cases. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #17202a;
+  --muted: #5b6876;
+  --line: #dde3e9;
+  --accent: #0b6e8a;
+  --accent-soft: #e2f1f5;
+  --good: #1f7a4d;
+  --warn: #a35d00;
+  --crit: #b3261e;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171d; --surface: #19222a; --ink: #e6ecf1; --muted: #98a6b3;
+    --line: #2a3640; --accent: #4cb8d4; --accent-soft: #17313a;
+    --good: #5cc592; --warn: #e0a24a; --crit: #f0877f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171d; --surface: #19222a; --ink: #e6ecf1; --muted: #98a6b3;
+  --line: #2a3640; --accent: #4cb8d4; --accent-soft: #17313a;
+  --good: #5cc592; --warn: #e0a24a; --crit: #f0877f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font-body); }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.bar h1 { margin: 0; font-size: 16px; font-weight: 600; text-wrap: balance; }
+.sample { font-size: 12px; color: var(--warn); border: 1px solid var(--warn); border-radius: 4px; padding: 2px 8px; }
+.picker { display: flex; gap: 8px; align-items: center; }
+.picker label { color: var(--muted); font-size: 12px; }
+select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+select:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: 300px 1fr; gap: 12px; align-items: start; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+.card h2 { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.who { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 600; }
+.who b { display: block; font-size: 16px; }
+.tier { font-size: 12px; color: var(--muted); }
+dl { margin: 0; display: grid; grid-template-columns: 92px 1fr; gap: 6px 10px; }
+dt { color: var(--muted); }
+dd { margin: 0; overflow-wrap: anywhere; }
+.mono { font-family: var(--font-mono); font-size: 13px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.tile .n { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .l { color: var(--muted); font-size: 12px; }
+.right { display: flex; flex-direction: column; gap: 12px; }
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.timeline li { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.timeline li:first-child { border-top: 0; padding-top: 0; }
+.when { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chan { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 440px; }
+th, td { text-align: left; padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; border-top: 0; }
+.pill { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 12px; border: 1px solid currentColor; }
+.pill.open { color: var(--warn); } .pill.done { color: var(--good); } .pill.urgent { color: var(--crit); }
+.note { margin: 0; color: var(--muted); }
+.foot { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <h1>Customer 360</h1>
+    <span class="sample">Sample data, not real customers</span>
+    <div class="picker">
+      <label for="who">Customer</label>
+      <select id="who"></select>
+    </div>
+  </div>
+  <div class="grid">
+    <section class="card" aria-label="Profile">
+      <div class="who"><div class="avatar" id="avatar"></div><div><b id="name"></b><span class="tier" id="tier"></span></div></div>
+      <dl id="facts"></dl>
+    </section>
+    <div class="right">
+      <div class="tiles" id="tiles"></div>
+      <section class="card" aria-label="Recent interactions"><h2>Recent interactions</h2><ul class="timeline" id="timeline"></ul></section>
+      <section class="card" aria-label="Cases"><h2>Cases and appointments</h2><div class="table-wrap"><table><thead><tr><th>ID</th><th>Subject</th><th>Status</th><th>Updated</th></tr></thead><tbody id="cases"></tbody></table></div></section>
+      <section class="card" aria-label="Notes"><h2>Agent notes</h2><p class="note" id="notes"></p></section>
+    </div>
+  </div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+/* ====== EDIT HERE: one entry per demo customer. Add, remove or rewrite entries to tailor a demo. ======
+   key: becomes the page address hash, for example #daniel-day-lewis. Use letters, digits and hyphens only.
+   Keep every record fictional unless you have permission to show it. */
+var CUSTOMERS = {
+  "daniel-day-lewis": {
+    name: "Daniel Day Lewis",
+    tier: "Gold member since 2019",
+    facts: [
+      ["Phone", "(720) 555-0142", true],
+      ["Email", "d.daylewis@example.com"],
+      ["Account ID", "ACC-100482", true],
+      ["Preferred", "Voice, then text"],
+      ["Language", "English"],
+      ["Region", "Colorado, US"]
+    ],
+    tiles: [["2", "Open cases"], ["Yesterday", "Last contact"], ["4.6 / 5", "Average CSAT"], ["3", "Contacts, last 30 days"]],
+    timeline: [
+      ["Nov 18, 5:41 PM", "Voice", "Called main line after hours; heard the closed message. No agent contact."],
+      ["Nov 18, 5:50 PM", "Voice", "Second call during business hours; queued, answered by agent, wrap-up: Appointment Booked."],
+      ["Nov 12, 10:15 AM", "Text", "Replied to appointment reminder: confirmed."],
+      ["Oct 30, 2:02 PM", "Email", "Asked about an invoice; auto-reply sent, routed to billing."]
+    ],
+    cases: [
+      ["CS-20931", "Billing question on October invoice", "open", "Nov 18"],
+      ["AP-5521", "Consultation, Nov 21 at 2:00 PM", "open", "Nov 18"],
+      ["CS-20704", "Update contact preferences", "done", "Oct 30"]
+    ],
+    notes: "Prefers a call back in the afternoon. Mentioned he may reschedule the Nov 21 consultation. Verify identity with account ID before discussing billing."
+  },
+  "template-customer": {
+    name: "Template Customer",
+    tier: "Standard",
+    facts: [
+      ["Phone", "(555) 555-0100", true],
+      ["Email", "customer@example.com"],
+      ["Account ID", "ACC-000000", true],
+      ["Preferred", "Voice"],
+      ["Language", "English"],
+      ["Region", "Replace me"]
+    ],
+    tiles: [["0", "Open cases"], ["None", "Last contact"], ["N/A", "Average CSAT"], ["0", "Contacts, last 30 days"]],
+    timeline: [["Today", "Voice", "Replace this with the story you want to tell for this customer."]],
+    cases: [["CS-00000", "Replace with a case that fits the demo", "open", "Today"]],
+    notes: "Replace with notes that set up the demo moment."
+  }
+};
+/* ====== END EDIT ====== */
+
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function initials(n) { return n.split(" ").filter(Boolean).slice(0, 2).map(function (p) { return p[0]; }).join("").toUpperCase(); }
+
+function render(key) {
+  var c = CUSTOMERS[key] || CUSTOMERS[Object.keys(CUSTOMERS)[0]];
+  document.getElementById("avatar").textContent = initials(c.name);
+  document.getElementById("name").textContent = c.name;
+  document.getElementById("tier").textContent = c.tier;
+  document.getElementById("facts").innerHTML = c.facts.map(function (f) {
+    return "<dt>" + esc(f[0]) + "</dt><dd" + (f[2] ? ' class="mono"' : "") + ">" + esc(f[1]) + "</dd>";
+  }).join("");
+  document.getElementById("tiles").innerHTML = c.tiles.map(function (t) {
+    return '<div class="tile"><div class="n">' + esc(t[0]) + '</div><div class="l">' + esc(t[1]) + "</div></div>";
+  }).join("");
+  document.getElementById("timeline").innerHTML = c.timeline.map(function (e) {
+    return '<li><div class="when">' + esc(e[0]) + '</div><div><div class="chan">' + esc(e[1]) + "</div>" + esc(e[2]) + "</div></li>";
+  }).join("");
+  var label = { open: "Open", done: "Closed", urgent: "Urgent" };
+  document.getElementById("cases").innerHTML = c.cases.map(function (r) {
+    return '<tr><td class="mono">' + esc(r[0]) + "</td><td>" + esc(r[1]) + '</td><td><span class="pill ' + esc(r[2]) + '">' + esc(label[r[2]] || r[2]) + "</span></td><td>" + esc(r[3]) + "</td></tr>";
+  }).join("");
+  document.getElementById("notes").textContent = c.notes;
+  document.getElementById("foot").textContent = "Demo page with fictional data. Edit the CUSTOMERS block to tailor it.";
+  document.getElementById("who").value = key in CUSTOMERS ? key : Object.keys(CUSTOMERS)[0];
+}
+
+var sel = document.getElementById("who");
+sel.innerHTML = Object.keys(CUSTOMERS).map(function (k) { return '<option value="' + esc(k) + '">' + esc(CUSTOMERS[k].name) + "</option>"; }).join("");
+sel.addEventListener("change", function () { location.hash = sel.value; render(sel.value); });
+window.addEventListener("hashchange", function () { render(location.hash.replace("#", "")); });
+render(location.hash.replace("#", ""));
+</script>
+</body>
+</html>
